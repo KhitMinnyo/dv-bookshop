@@ -8,6 +8,10 @@ An **intentionally vulnerable** e-commerce web application built with **Python F
 
 ---
 
+## Getting Started
+
+See [LAB_GUIDE.md](./LAB_GUIDE.md) for setup, reset instructions, an introductory learning sequence, and the verified lab inventory. In brief: run `./install.sh`, then `./run.sh`, and open <http://127.0.0.1:5005>. This deliberately vulnerable app is intended for isolated training environments only.
+
 ## 🔥 Vulnerability Categories
 
 | # | Category | Count |

@@ -7,7 +7,9 @@ set -e
 cd "$(dirname "$0")"
 
 # Use the project venv if it exists, otherwise system python.
-if [ -f "venv/bin/activate" ]; then
+if [ -x ".venv/bin/python" ]; then
+    exec .venv/bin/python -c "from app import full_lab_reset; s = full_lab_reset(); print('Reset OK:', s)"
+elif [ -f "venv/bin/activate" ]; then
     source venv/bin/activate
 fi
 

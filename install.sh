@@ -1,5 +1,8 @@
 #!/bin/bash
-python3 -m venv venv
-source venv/bin/activate
-pip3 install flask lxml
+set -euo pipefail
+cd "$(dirname "$0")"
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+echo "Environment ready. Start with ./run.sh"
 

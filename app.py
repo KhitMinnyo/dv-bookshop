@@ -1997,6 +1997,11 @@ def full_lab_reset():
     """
     summary = {'databases': [], 'uploads_removed': 0, 'config': 'reset'}
 
+    # Clear any active login session before restoring the seeded accounts.
+    from flask import has_request_context
+    if has_request_context():
+        session.clear()
+
     # 1. Delete the database files so init_* fully re-seeds them.
     for path, name in (
         (USER_DB, 'users.db'),
@@ -2008,7 +2013,7 @@ def full_lab_reset():
                 os.remove(path)
             summary['databases'].append(name)
         except OSError as e:
-            summary['databases'].append(f'{name} (error: {e})')
+            raise RuntimeError(f'Could not reset {name}: {e}') from e
 
     # 2. Clean uploaded files, preserving the default avatar.
     keep = {'default.png'}
