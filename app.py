@@ -25,25 +25,34 @@ from lxml import etree
 # ============================================================
 
 app = Flask(__name__)
-BOOKSHOP_MODE = os.environ.get('BOOKSHOP_MODE', 'secure').lower()
-if BOOKSHOP_MODE not in {'secure', 'lab'}:
-    raise RuntimeError("BOOKSHOP_MODE must be 'secure' or 'lab'")
-
 # J5 — Hardcoded secret key (Sensitive Data Exposure)
 # F1 — Broken access control: the secret key is hardcoded and public (it's
 # committed to source control), so anyone who reads this file can use
 # Flask's own session-signing library (itsdangerous) to forge a validly
 # signed session cookie with role='admin' -- a full authentication bypass
 # that works even when every other /lab toggle is set to SECURE.
-app.secret_key = os.environ.get('BOOKSHOP_SECRET_KEY')
-if not app.secret_key:
-    if BOOKSHOP_MODE == 'secure':
-        raise RuntimeError('BOOKSHOP_SECRET_KEY is required in secure mode')
-    app.secret_key = 'bookshop_lab_only_secret_key'
+app.secret_key = 'bookshop_secret_key_2025_khitminnyo'
 
-app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SECURE'] = os.environ.get('BOOKSHOP_COOKIE_SECURE', '0') == '1'
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+# F3 — Session cookie missing Secure/HttpOnly flags
+app.config['SESSION_COOKIE_HTTPONLY'] = False
+app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_SAMESITE'] = None
+
+# L2 — HTTP header injection / response splitting via /set_language?lang=.
+# Werkzeug >=2.1 rejects header values containing \r or \n by default (a
+# fix for HTTP response splitting), which silently turned this exercise
+# into a dead end. We deliberately restore the old, permissive behavior
+# here so the lab is genuinely exploitable again on current dependencies.
+import werkzeug.datastructures.headers as _wh_headers
+
+
+def _insecure_str_header_value(value):
+    if not isinstance(value, str):
+        value = str(value)
+    return value
+
+
+_wh_headers._str_header_value = _insecure_str_header_value
 
 UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
