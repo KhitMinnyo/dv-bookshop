@@ -54,12 +54,18 @@ def _insecure_str_header_value(value):
 
 _wh_headers._str_header_value = _insecure_str_header_value
 
+DATA_DIR = os.environ.get('BOOKSHOP_DATA_DIR', os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(DATA_DIR, exist_ok=True)
 UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'uploads')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-USER_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'users.db')
-SHOP_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bookshop.db')
-RACE_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'race_lab.db')
+USER_DB = os.path.join(DATA_DIR, 'users.db')
+SHOP_DB = os.path.join(DATA_DIR, 'bookshop.db')
+RACE_DB = os.path.join(DATA_DIR, 'race_lab.db')
+
+from learning import learning
+app.config['LEARNING_DB'] = os.path.join(DATA_DIR, 'learning.db')
+app.register_blueprint(learning)
 
 STATIC_RESET_SECRET = 'khitminnyo2025'  # Used for predictable password reset tokens (E1)
 
@@ -75,7 +81,7 @@ JWT_SECRET = 'secret'
 # before/after behaviour without editing code. State is persisted to a
 # JSON file so it survives restarts.
 
-LAB_CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lab_config.json')
+LAB_CONFIG_FILE = os.path.join(DATA_DIR, 'lab_config.json')
 
 # vuln_id -> secure? (False = vulnerable/insecure = default lab behaviour)
 DEFAULT_LAB_CONFIG = {
@@ -2007,6 +2013,7 @@ def full_lab_reset():
         (USER_DB, 'users.db'),
         (SHOP_DB, 'bookshop.db'),
         (RACE_DB, 'race_lab.db'),
+        (app.config['LEARNING_DB'], 'learning.db'),
     ):
         try:
             if os.path.exists(path):
@@ -2364,4 +2371,5 @@ if __name__ == '__main__':
     # vector if this ever becomes reachable from outside localhost), and
     # host='0.0.0.0' binds to every network interface, not just loopback.
     # Intentional for the lab; keep this on an isolated machine/network.
-    app.run(debug=True, host='0.0.0.0', port=5005)
+    app.run(debug=os.environ.get('BOOKSHOP_DEBUG', '1') == '1',
+            host=os.environ.get('BOOKSHOP_HOST', '0.0.0.0'), port=5005)

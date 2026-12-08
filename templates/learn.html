@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Learning workspace{% endblock %}
+{% block content %}
+<h1>Learning workspace</h1>
+<p>{{ completed }} / {{ exercises|length }} exercises completed. Progress is self-reported; it does not verify a security finding.</p>
+<p>Record your observations, affected code, impact and proposed remediation. Lab controls affect everyone using this instance.</p>
+<form method="post" class="mb-4">
+  <input type="hidden" name="action" value="mode">
+  <label for="mode">Learning mode</label>
+  <select name="mode" id="mode">
+    <option value="guided" {% if mode == 'guided' %}selected{% endif %}>Guided — objectives and hints</option>
+    <option value="challenge" {% if mode == 'challenge' %}selected{% endif %}>Challenge — objectives only</option>
+  </select>
+  <button type="submit">Apply</button>
+</form>
+{% for exercise in exercises %}
+{% set saved = progress.get(exercise.id, {}) %}
+<section class="card p-3 mb-3">
+  <h2>{{ loop.index }}. {{ exercise.title }}</h2>
+  <p>{{ exercise.goal }}</p>
+  <p><a href="{{ exercise.path }}">Open exercise</a> · Control: {{ exercise.id }}</p>
+  {% if mode == 'guided' %}<details><summary>Show hint</summary><p>{{ exercise.hint }}</p></details>{% endif %}
+  <form method="post">
+    <input type="hidden" name="exercise" value="{{ exercise.id }}">
+    <label for="status-{{ exercise.id }}">Status</label>
+    <select name="status" id="status-{{ exercise.id }}">
+      {% for value, label in [('not_started', 'Not started'), ('in_progress', 'In progress'), ('completed', 'Completed')] %}
+      <option value="{{ value }}" {% if saved.get('status', 'not_started') == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label class="d-block" for="notes-{{ exercise.id }}">Notes (up to 4000 characters)</label>
+    <textarea class="form-control mb-2" name="notes" id="notes-{{ exercise.id }}" rows="3" maxlength="4000">{{ saved.get('notes', '') }}</textarea>
+    <button type="submit">Save progress</button>
+  </form>
+</section>
+{% endfor %}
+{% endblock %}

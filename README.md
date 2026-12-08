@@ -12,6 +12,10 @@ An **intentionally vulnerable** e-commerce web application built with **Python F
 
 See [LAB_GUIDE.md](./LAB_GUIDE.md) for setup, reset instructions, an introductory learning sequence, and the verified lab inventory. In brief: run `./install.sh`, then `./run.sh`, and open <http://127.0.0.1:5005>. This deliberately vulnerable app is intended for isolated training environments only.
 
+### Linux architecture support
+
+The main app and Docker based companion/infrastructure labs are designed for both **Linux amd64** (including amd64 Kali Linux) and **Linux arm64/aarch64**. Use the same setup commands on either architecture. See [LAB_GUIDE.md](./LAB_GUIDE.md#linux-architecture-support) for Docker Buildx and the Android fixture's toolchain requirements.
+
 ## 🔥 Vulnerability Categories
 
 | # | Category | Count |
@@ -340,3 +344,9 @@ MIT License. See [LICENSE](LICENSE). The application and all testing examples
 are for authorized educational use only; do not deploy this lab in production.
 
 *Built for hackers, by hackers.* ☠️
+
+### Learning workspace and containers
+
+Sign in and visit `/learn` for guided or challenge mode, six exercise objectives, and saved per-account progress and notes. Progress is self-reported. `/lab` remains the shared instructor control panel. Full reset clears progress.
+
+For the main app in Docker, run `docker compose up --build` and open <http://127.0.0.1:5005>. See [LAB_GUIDE.md](LAB_GUIDE.md) for persistence, reset commands and verification limitations.

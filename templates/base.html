@@ -757,6 +757,7 @@
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
+            <p><a href="{{ url_for('learning.workspace') }}">Learning workspace</a> · <a href="{{ url_for('lab_panel') }}">Lab controls</a></p>
             {% block content %}{% endblock %}
         </div>
     </main>

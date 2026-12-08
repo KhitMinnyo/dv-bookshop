@@ -18,6 +18,7 @@ def isolated_app(tmp_path, monkeypatch):
     bookshop.init_user_db()
     bookshop.init_shop_db()
     bookshop.init_race_lab_db(reset=True)
+    monkeypatch.setitem(bookshop.app.config, 'LEARNING_DB', str(tmp_path / 'learning.db'))
     bookshop.app.config.update(TESTING=True)
     yield bookshop
     bookshop.app.config.update(TESTING=False)

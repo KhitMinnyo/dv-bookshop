@@ -32,3 +32,5 @@ node_modules/
 
 # Local audit / verification notes (not for version control)
 dv-bookshop-vuln-verification.md
+
+learning.db

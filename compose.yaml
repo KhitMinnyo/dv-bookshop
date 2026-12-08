@@ -1,0 +1,16 @@
+services:
+  bookshop:
+    build: .
+    ports:
+      - "127.0.0.1:5005:5005"
+    volumes:
+      - lab-data:/data
+      - lab-uploads:/app/static/uploads
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  lab-data:
+  lab-uploads:

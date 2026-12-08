@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!requirements.txt
+!app.py
+!learning.py
+!templates/
+!templates/**
+!static/
+!static/**
+static/uploads/**
+!static/uploads/default.png
